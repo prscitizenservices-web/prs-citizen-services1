@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PRS Citizen Services – Online Public Services</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:#0D1B2A; --navy2:#1B2E42; --navy3:#243B55;
+      --saffron:#F77F00; --saffronL:#FF9A2E; --saffronD:#C96700;
+      --green:#06A77D; --greenL:#08C492; --gold:#F4C430;
+      --white:#F8F9FA; --muted:#7D8FA3; --card:#162233;
+      --border:rgba(247,127,0,0.18);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh}
+    ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--navy)} ::-webkit-scrollbar-thumb{background:var(--saffron);border-radius:3px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+    .page{display:none;animation:fadeIn 0.35s ease}
+    .page.active{display:block}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:999;background:rgba(13,27,42,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px}
+    .nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .nav-logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--saffron),var(--saffronD));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px rgba(247,127,0,0.4)}
+    .nav-logo span{font-family:'Playfair Display',serif;font-size:18px;font-weight:800;background:linear-gradient(90deg,var(--saffron),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;align-items:center;gap:8px}
+    .nav-link{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;padding:8px 14px;border-radius:8px;transition:all .2s}
+    .nav-link:hover{color:var(--white);background:rgba(255,255,255,0.06)}
+    .btn-admin{background:linear-gradient(135deg,var(--saffron),var(--saffronD));color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;box-shadow:0 4px 14px rgba(247,127,0,0.35)}
+    .btn-admin:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(247,127,0,0.5)}
+
+    /* HERO */
+    .hero{position:relative;overflow:hidden;padding:80px 24px 60px;text-align:center;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,rgba(247,127,0,0.08) 100%)}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(247,127,0,0.12) 0%,transparent 70%)}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(247,127,0,0.12);border:1px solid rgba(247,127,0,0.3);border-radius:30px;padding:6px 16px;font-size:12px;font-weight:600;color:var(--saffronL);margin-bottom:24px;animation:fadeUp .5s ease both}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,6vw,56px);font-weight:900;line-height:1.15;margin-bottom:20px;animation:fadeUp .5s ease .1s both}
+    .hero h1 span{background:linear-gradient(90deg,var(--saffron),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:var(--muted);font-size:17px;max-width:540px;margin:0 auto 36px;line-height:1.7;animation:fadeUp .5s ease .15s both}
+    .hero-stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;animation:fadeUp .5s ease .2s both}
+    .hero-stat{text-align:center}
+    .hero-stat strong{font-family:'Playfair Display',serif;font-size:28px;color:var(--saffron);display:block}
+    .hero-stat span{font-size:13px;color:var(--muted)}
+
+    /* SECTION */
+    .section{padding:60px 24px;max-width:1100px;margin:0 auto}
+    .section-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;margin-bottom:6px}
+    .section-sub{color:var(--muted);font-size:15px;margin-bottom:36px}
+
+    /* SERVICE CARDS */
+    .services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;position:relative;z-index:1}
+    .service-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:0;cursor:pointer;transition:all .25s;animation:fadeUp .4s ease both;position:relative;overflow:hidden;user-select:none}
+    .service-card::before{content:'';position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,rgba(247,127,0,0.08),transparent);transition:opacity .25s;z-index:0}
+    .service-card:hover{transform:translateY(-4px);border-color:rgba(247,127,0,0.4);box-shadow:0 12px 32px rgba(0,0,0,0.3)}
+    .service-card:hover::before{opacity:1}
+    .service-card-content{position:relative;z-index:1;padding:20px}
+
+    /* Service Image */
+    .service-img-wrap{width:100%;height:140px;overflow:hidden;border-radius:14px 14px 0 0;background:var(--navy3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .service-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .service-img-placeholder{font-size:48px;opacity:.5}
+
+    .service-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;margin-bottom:6px}
+    .service-desc{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:14px}
+    .service-fee{display:inline-flex;align-items:center;gap:6px;background:rgba(247,127,0,0.12);border:1px solid rgba(247,127,0,0.25);color:var(--saffronL);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+    .btn-book{width:100%;margin-top:14px;background:linear-gradient(135deg,var(--saffron),var(--saffronD));color:#fff;border:none;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;pointer-events:none;text-align:center}
+    .service-card:hover .btn-book{box-shadow:0 6px 20px rgba(247,127,0,0.45)}
+
+    /* BOOKING PAGE */
+    .booking-page-wrap{min-height:calc(100vh - 64px);display:flex;align-items:flex-start;justify-content:center;padding:48px 24px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%)}
+    .booking-form-box{background:var(--card);border:1px solid var(--border);border-radius:28px;padding:40px 36px;width:100%;max-width:560px;animation:fadeUp .4s ease}
+    .booking-service-header{display:flex;align-items:center;gap:16px;background:var(--navy3);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:24px}
+    .booking-service-img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--navy2);flex-shrink:0}
+    .booking-service-img-placeholder{width:56px;height:56px;border-radius:12px;background:rgba(247,127,0,0.12);border:1px solid rgba(247,127,0,0.25);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+    .booking-service-info strong{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;display:block}
+    .booking-service-info span{font-size:13px;color:var(--saffronL);font-weight:700}
+    .booking-form-box h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:6px}
+    .booking-form-box p.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+
+    /* SUCCESS */
+    .success-wrap{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:24px}
+    .success-box{background:var(--card);border:1px solid rgba(6,167,125,0.3);border-radius:28px;padding:48px 36px;width:100%;max-width:440px;text-align:center;animation:fadeUp .4s ease}
+    .success-icon{font-size:64px;margin-bottom:20px}
+    .success-box h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:10px;color:var(--greenL)}
+    .success-box p{color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:28px}
+    .success-detail{background:var(--navy3);border:1px solid var(--border);border-radius:16px;padding:18px 20px;text-align:left;margin-bottom:24px}
+    .success-detail .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .success-detail .row:last-child{border-bottom:none}
+    .success-detail .row span:first-child{color:var(--muted)}
+    .success-detail .row span:last-child{font-weight:600}
+
+    /* FORM */
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--navy3);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--saffron)}
+    .form-group textarea{resize:vertical;min-height:80px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn-primary{width:100%;background:linear-gradient(135deg,var(--saffron),var(--saffronD));color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:8px}
+    .btn-primary:hover{box-shadow:0 6px 24px rgba(247,127,0,0.5);transform:translateY(-1px)}
+    .btn-cancel{width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;transition:all .2s}
+    .btn-cancel:hover{border-color:var(--saffron);color:var(--white)}
+
+    /* IMAGE UPLOAD */
+    .img-upload-area{width:100%;border:2px dashed rgba(247,127,0,0.35);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(247,127,0,0.04);position:relative}
+    .img-upload-area:hover{border-color:var(--saffron);background:rgba(247,127,0,0.08)}
+    .img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .img-upload-area p{color:var(--muted);font-size:13px;margin-top:6px}
+    .img-preview{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-top:10px;display:none}
+
+    /* REVIEWS */
+    .reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .review-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;animation:fadeUp .4s ease both}
+    .review-stars{color:var(--gold);font-size:16px;margin-bottom:10px}
+    .review-text{color:var(--muted);font-size:14px;line-height:1.65;margin-bottom:14px}
+    .review-author{display:flex;align-items:center;gap:10px}
+    .review-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--saffronD));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;font-family:'Playfair Display',serif}
+    .review-name{font-size:14px;font-weight:600}
+    .review-loc{font-size:12px;color:var(--muted)}
+
+    /* CONTACT */
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    @media(max-width:600px){.contact-grid,.form-row{grid-template-columns:1fr}}
+    .contact-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px}
+    .contact-item{display:flex;gap:14px;margin-bottom:18px}
+    .contact-item:last-child{margin-bottom:0}
+    .contact-icon{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:rgba(247,127,0,0.12);border:1px solid rgba(247,127,0,0.25);display:flex;align-items:center;justify-content:center;font-size:20px}
+    .contact-info strong{font-size:14px;font-weight:700;display:block}
+    .contact-info span{font-size:13px;color:var(--muted)}
+
+    /* FOOTER */
+    footer{background:var(--navy2);border-top:1px solid var(--border);text-align:center;padding:24px;color:var(--muted);font-size:13px}
+    footer span{color:var(--saffron);font-weight:700}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:28px;right:24px;z-index:9999;background:var(--green);color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;font-weight:700;box-shadow:0 8px 28px rgba(6,167,125,0.5);display:none;animation:slideDown .3s ease}
+    .toast.show{display:block}
+    .toast.error{background:#e63946;box-shadow:0 8px 28px rgba(230,57,70,0.5)}
+
+    /* ADMIN LOGIN */
+    .admin-login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);padding:24px}
+    .login-box{background:var(--card);border:1px solid var(--border);border-radius:28px;padding:40px 36px;width:100%;max-width:400px;animation:fadeUp .4s ease}
+    .login-logo{text-align:center;margin-bottom:28px}
+    .login-logo .icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--saffron),var(--saffronD));display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;box-shadow:0 8px 28px rgba(247,127,0,0.4)}
+    .login-logo h2{font-family:'Playfair Display',serif;font-size:22px}
+    .login-logo p{color:var(--muted);font-size:13px;margin-top:4px}
+
+    /* ADMIN */
+    .admin-nav{background:var(--navy2);border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:999}
+    .admin-nav .logo{font-family:'Playfair Display',serif;font-size:18px;color:var(--saffron)}
+    .btn-logout{background:rgba(230,57,70,0.15);border:1px solid rgba(230,57,70,0.3);color:#e63946;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+    .btn-logout:hover{background:rgba(230,57,70,0.25)}
+    .admin-body{padding:32px 24px;max-width:1100px;margin:0 auto}
+    .admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:36px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;animation:fadeUp .4s ease both}
+    .stat-card .num{font-family:'Playfair Display',serif;font-size:32px;font-weight:800;color:var(--saffron)}
+    .stat-card .lbl{color:var(--muted);font-size:13px;margin-top:4px}
+    .admin-section-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+    .btn-add{background:linear-gradient(135deg,var(--green),#057358);color:#fff;border:none;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+    .btn-add:hover{box-shadow:0 4px 16px rgba(6,167,125,0.4)}
+    .services-table,.bookings-table{width:100%;border-collapse:collapse;margin-bottom:36px}
+    .services-table th,.bookings-table th{text-align:left;padding:12px 16px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+    .services-table td,.bookings-table td{padding:13px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.05);vertical-align:middle}
+    .services-table tr:hover td,.bookings-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .btn-delete{background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.25);color:#e63946;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+    .btn-delete:hover{background:rgba(230,57,70,0.25)}
+    .btn-edit{background:rgba(247,127,0,0.12);border:1px solid rgba(247,127,0,0.25);color:var(--saffronL);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-right:6px;transition:all .2s}
+    .btn-edit:hover{background:rgba(247,127,0,0.25)}
+    .tab-buttons{display:flex;gap:8px;margin-bottom:24px}
+    .tab-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+    .tab-btn.active{background:var(--saffron);border-color:var(--saffron);color:#fff}
+    .empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+    .empty-state .icon{font-size:48px;margin-bottom:14px;opacity:.5}
+
+    /* Admin service image thumb */
+    .svc-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--border)}
+    .svc-thumb-placeholder{width:44px;height:44px;border-radius:10px;background:var(--navy3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px}
+
+    /* Modal */
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+    .modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+    .modal{background:var(--navy2);border:1px solid var(--border);border-radius:24px;padding:32px;width:100%;max-width:460px;animation:fadeUp .3s ease;max-height:90vh;overflow-y:auto}
+    .modal h3{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px}
+    .modal .sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <nav>
+    <div class="nav-logo" onclick="showPage('page-home')">
+      <div class="nav-logo-icon">🏛️</div>
+      <span>PRS Citizen Services</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="scrollToSection('services')">Services</button>
+      <button class="nav-link" onclick="scrollToSection('contact')">Contact</button>
+      <button class="btn-admin" onclick="showPage('page-admin-login')">🔐 Admin Login</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-badge">🇮🇳 Trusted Public Services Portal · Since 2020</div>
+    <h1>Your Trusted Partner for<br/><span>Public Citizen Requirements</span></h1>
+    <p>Get Passport, PAN Card, Aadhaar, Udyam Registration & more — fast, easy, and at your doorstep.</p>
+
+    <div class="hero-stats">
+      <div class="hero-stat"><strong id="stat-services">12</strong><span>Services</span></div>
+      <div class="hero-stat"><strong>6+</strong><span>Years Experience</span></div>
+      <div class="hero-stat"><strong>2,400+</strong><span>Happy Customers</span></div>
+      <div class="hero-stat"><strong>⭐ 4.9</strong><span>Rating</span></div>
+    </div>
+  </div>
+
+  <section class="section" id="services">
+    <h2 class="section-title">Our Services</h2>
+    <p class="section-sub">Click any service to book an appointment</p>
+    <div class="services-grid" id="services-grid"></div>
+  </section>
+
+
+
+  <section class="section" id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <p class="section-sub">Visit us or reach out anytime</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-item"><div class="contact-icon">📍</div><div class="contact-info"><strong>Address</strong><span id="contact-address">Near Post Office, Main Road, Your City - 000000</span></div></div>
+        <div class="contact-item"><div class="contact-icon">📞</div><div class="contact-info"><strong>Phone</strong><span id="contact-phone">+91 98765 43210</span></div></div>
+        <div class="contact-item"><div class="contact-icon">🕐</div><div class="contact-info"><strong>Working Hours</strong><span>Mon–Sat: 9:00 AM – 7:00 PM</span></div></div>
+        <div class="contact-item"><div class="contact-icon">✉️</div><div class="contact-info"><strong>Email</strong><span id="contact-email">info@prscitizen.in</span></div></div>
+      </div>
+      <div class="contact-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:20px;">Quick Enquiry</h3>
+        <div class="form-group"><label>Your Name</label><input type="text" id="enquiry-name" placeholder="Enter your full name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="enquiry-phone" placeholder="+91 XXXXX XXXXX"/></div>
+        <div class="form-group"><label>Message</label><textarea id="enquiry-msg" placeholder="How can we help you?"></textarea></div>
+        <button class="btn-primary" onclick="submitEnquiry()">Send Message 📩</button>
+      </div>
+    </div>
+  </section>
+  <footer><p>© 2024 <span>PRS Citizen Services</span> · All Rights Reserved · Made with ❤️ in India</p></footer>
+</div>
+
+<!-- ══ PAGE: BOOK APPOINTMENT ══ -->
+<div class="page" id="page-booking">
+  <nav>
+    <div class="nav-logo" onclick="showPage('page-home')">
+      <div class="nav-logo-icon">🏛️</div>
+      <span>PRS Citizen Services</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="showPage('page-home')">← Back to Home</button>
+    </div>
+  </nav>
+  <div class="booking-page-wrap">
+    <div class="booking-form-box">
+      <!-- Selected service header -->
+      <div class="booking-service-header" id="booking-service-header">
+        <div id="booking-svc-img-wrap"></div>
+        <div class="booking-service-info">
+          <strong id="booking-svc-name">Service Name</strong>
+          <span id="booking-svc-fee">₹0</span>
+        </div>
+      </div>
+
+      <h2>Book Your Appointment</h2>
+      <p class="sub">Fill in your details below and our team will contact you shortly to confirm your appointment.</p>
+
+      <!-- Notice -->
+      <div style="background:rgba(247,127,0,0.08);border:1px solid rgba(247,127,0,0.3);border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;">
+        <span style="font-size:18px;flex-shrink:0;">ℹ️</span>
+        <p style="font-size:13px;color:var(--saffronL);line-height:1.6;margin:0;">Amount shown here is only our service charge which will be collected at the time of your work.</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="book-name" placeholder="Your full name"/></div>
+        <div class="form-group"><label>Contact Number *</label><input type="tel" id="book-phone" placeholder="+91 XXXXX XXXXX"/></div>
+      </div>
+      <div class="form-group"><label>Location / Address *</label><input type="text" id="book-location" placeholder="Village / Town / City"/></div>
+      <div class="form-group"><label>Preferred Date</label><input type="date" id="book-date"/></div>
+      <div class="form-group"><label>Additional Notes</label><textarea id="book-notes" placeholder="Any specific requirements or documents you have..."></textarea></div>
+      <button class="btn-primary" onclick="submitBooking()">✅ Confirm Appointment</button>
+      <button class="btn-cancel" onclick="showPage('page-home')">← Go Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SUCCESS ══ -->
+<div class="page" id="page-success">
+  <nav>
+    <div class="nav-logo" onclick="showPage('page-home')">
+      <div class="nav-logo-icon">🏛️</div>
+      <span>PRS Citizen Services</span>
+    </div>
+  </nav>
+  <div class="success-wrap">
+    <div class="success-box">
+      <div class="success-icon">🎉</div>
+      <h2>Appointment Confirmed!</h2>
+      <p>Thank you! Your appointment has been booked successfully. Our team will call you shortly to confirm.</p>
+      <div class="success-detail" id="success-detail"></div>
+      <button class="btn-primary" onclick="showPage('page-home')" style="margin-top:0;">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ADMIN LOGIN ══ -->
+<div class="page" id="page-admin-login">
+  <div class="admin-login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="icon">🔐</div>
+        <h2>Admin Portal</h2>
+        <p>PRS Citizen Services Management</p>      </div>
+      <div class="form-group"><label>Username</label><input type="text" id="admin-user" value="admin"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="admin-pass" value="admin123" onkeydown="if(event.key==='Enter')adminLogin()"/></div>
+      <button class="btn-primary" onclick="adminLogin()">Login to Dashboard →</button>
+      <button class="btn-cancel" onclick="showPage('page-home')" style="margin-top:10px;">← Back to Website</button>
+      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:16px;">Default: admin / admin123</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ADMIN DASHBOARD ══ -->
+<div class="page" id="page-admin">
+  <div class="admin-nav">
+    <div class="logo">⚙️ Admin Dashboard</div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span style="color:var(--muted);font-size:13px;">👤 Admin</span>
+      <button class="btn-logout" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <div class="admin-stats" id="admin-stats"></div>
+    <div class="tab-buttons">
+      <button class="tab-btn active" onclick="switchTab('tab-appointments',this)">📋 Appointments</button>
+      <button class="tab-btn" onclick="switchTab('tab-services',this)">🗂 Services</button>
+      <button class="tab-btn" onclick="switchTab('tab-settings',this)">⚙️ Settings</button>
+    </div>
+
+    <!-- Appointments -->
+    <div id="tab-appointments">
+      <div class="admin-section-title">
+        <span>Customer Appointments</span>
+        <span style="font-size:14px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;" id="booking-count-lbl"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="bookings-table">
+          <thead><tr><th>#</th><th>Customer Name</th><th>Contact No.</th><th>Location</th><th>Required Service</th><th>Preferred Date</th><th>Notes</th><th>Booked On</th><th>Status</th><th>Delete</th></tr></thead>
+          <tbody id="admin-bookings-body"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="bookings-empty" style="display:none;"><div class="icon">📋</div><p>No appointments yet.</p></div>
+    </div>
+
+    <!-- Services -->
+    <div id="tab-services" style="display:none;">
+      <div class="admin-section-title">
+        <span>Manage Services</span>
+        <button class="btn-add" onclick="openAddService()">+ Add Service</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="services-table">
+          <thead><tr><th>Image</th><th>Service Name</th><th>Description</th><th>Fee</th><th>Actions</th></tr></thead>
+          <tbody id="admin-services-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="tab-settings" style="display:none;">
+      <div class="admin-section-title">Contact & Info Settings</div>
+      <div style="max-width:520px;">
+        <div class="form-group"><label>Business Name</label><input type="text" id="set-name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="text" id="set-phone"/></div>
+        <div class="form-group"><label>Email Address</label><input type="text" id="set-email"/></div>
+        <div class="form-group"><label>Address</label><textarea id="set-address"></textarea></div>
+        <div class="form-group"><label>Admin Username</label><input type="text" id="set-user"/></div>
+        <div class="form-group"><label>New Password</label><input type="password" id="set-pass" placeholder="Leave blank to keep current"/></div>
+        <button class="btn-primary" onclick="saveSettings()" style="max-width:220px;">💾 Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Service Modal -->
+<div class="modal-overlay" id="service-modal">
+  <div class="modal">
+    <h3 id="service-modal-title">Add New Service</h3>
+    <p class="sub">Fill in details and upload a service image</p>
+    <input type="hidden" id="edit-service-id"/>
+
+    <!-- Image Upload -->
+    <div class="form-group">
+      <label>Service Image</label>
+      <div class="img-upload-area" id="upload-area">
+        <input type="file" accept="image/*" id="svc-img-input" onchange="previewImage(event)"/>
+        <div id="upload-placeholder">
+          <div style="font-size:32px;">📷</div>
+          <p>Click or drag to upload image</p>
+          <p style="font-size:11px;margin-top:4px;">JPG, PNG, WEBP — Max 2MB</p>
+        </div>
+        <img id="svc-img-preview" class="img-preview" alt="preview"/>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:6px;" id="current-img-note"></p>
+    </div>
+
+    <div class="form-group"><label>Service Name *</label><input type="text" id="svc-name" placeholder="e.g. PAN Card Apply"/></div>
+    <div class="form-group"><label>Short Description</label><textarea id="svc-desc" placeholder="Brief description..."></textarea></div>
+    <div class="form-group"><label>Service Fee (₹)</label><input type="text" id="svc-fee" placeholder="e.g. 200"/></div>
+    <button class="btn-primary" onclick="saveService()">✅ Save Service</button>
+    <button class="btn-cancel" onclick="closeServiceModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ── Store ──────────────────────────────────────────────────────────
+const STORE = {
+  get:(k,def)=>{ try{ const v=localStorage.getItem(k); return v!==null?JSON.parse(v):def; }catch{ return def; } },
+  set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+};
+
+const DEFAULT_SERVICES = [
+  { id:1,  img:'', name:"Passport Application",    desc:"New passport, renewal, Tatkal — all types handled end-to-end.",       fee:"500" },
+  { id:2,  img:'', name:"PAN Card Services",       desc:"New PAN card, correction, reprint — quick processing.",               fee:"150" },
+  { id:3,  img:'', name:"Udyam Registration",      desc:"Register your MSME / small business under Udyam portal.",            fee:"300" },
+  { id:4,  img:'', name:"Aadhaar Address Change",  desc:"Update your address, mobile or other details in Aadhaar.",           fee:"100" },
+  { id:5,  img:'', name:"Voter ID Card",           desc:"New voter ID, correction, address change — all election card work.", fee:"150" },
+  { id:6,  img:'', name:"Driving Licence",         desc:"New DL, renewal, address change, endorsement services.",             fee:"350" },
+  { id:7,  img:'', name:"Property Registration",   desc:"Assistance with property documents, stamp duty, registration.",      fee:"800" },
+  { id:8,  img:'', name:"Birth Certificate",       desc:"New birth certificate application or correction.",                   fee:"100" },
+  { id:9,  img:'', name:"Death Certificate",       desc:"Death certificate application and correction services.",             fee:"100" },
+  { id:10, img:'', name:"Income Certificate",      desc:"Income, caste, domicile, and other public certificates.",            fee:"200" },
+  { id:11, img:'', name:"PM Kisan / DBT Services", desc:"PM Kisan registration, status check, bank account linking.",        fee:"100" },
+  { id:12, img:'', name:"CSC / DigiLocker Help",  desc:"DigiLocker setup, document upload, CSC registration support.",       fee:"100" },
+];
+
+const DEFAULT_REVIEWS = [
+  { name:"Ramesh Patel",  loc:"Ahmedabad, GJ", stars:5, text:"Got my passport done in just 3 days! Very professional and fast service." },
+  { name:"Sunita Devi",   loc:"Patna, BR",     stars:5, text:"PAN card correction was done quickly. They guided me through every step. Very trustworthy." },
+  { name:"Mohd. Arif",    loc:"Lucknow, UP",   stars:5, text:"Udyam registration completed same day. Very helpful and charges are very reasonable." },
+  { name:"Priya Sharma",  loc:"Jaipur, RJ",    stars:5, text:"Aadhaar address change was seamless. These people really know their work." },
+  { name:"Vijay Kumar",   loc:"Bhopal, MP",    stars:4, text:"Good service for voter ID. Took 2 days but got done properly. Happy overall." },
+  { name:"Kavitha R.",    loc:"Chennai, TN",   stars:5, text:"Driving licence renewal done without hassle. Very honest, no hidden charges. 5 stars!" },
+];
+
+const DEFAULT_SETTINGS = {
+  name:"PRS Citizen Services", phone:"+91 98765 43210",
+  email:"info@prscitizen.in",  address:"Near Post Office, Main Road, Your City - 000000",
+  user:"admin", pass:"admin123",
+};
+
+if (!localStorage.getItem('jsk_services')) STORE.set('jsk_services', DEFAULT_SERVICES);
+if (!localStorage.getItem('jsk_bookings')) STORE.set('jsk_bookings', []);
+if (!localStorage.getItem('jsk_settings')) STORE.set('jsk_settings', DEFAULT_SETTINGS);
+
+let currentService = null;
+let pendingImgBase64 = null; // holds newly uploaded image
+
+// ── Helpers ────────────────────────────────────────────────────────
+function showPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function scrollToSection(id){ document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
+function showToast(msg,isError=false){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast show'+(isError?' error':''); setTimeout(()=>t.className='toast',3200); }
+
+function svcImgHTML(img, cls='service-img-wrap'){
+  if(img) return `<div class="${cls}"><img src="${img}" alt="service"/></div>`;
+  return `<div class="${cls}"><div class="service-img-placeholder">🖼️</div></div>`;
+}
+
+// ── Render Home Services ───────────────────────────────────────────
+function renderHomeServices(){
+  const services = STORE.get('jsk_services', DEFAULT_SERVICES);
+  document.getElementById('services-grid').innerHTML = services.map((s,i)=>`
+    <div class="service-card" style="animation-delay:${i*.06}s" onclick="goToBooking(${s.id})">
+      ${svcImgHTML(s.img)}
+      <div class="service-card-content">
+        <div class="service-name">${s.name}</div>
+        <div class="service-desc">${s.desc}</div>
+        <div class="service-fee">💰 ₹${s.fee}</div>
+        <div class="btn-book">Book Appointment →</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('stat-services').textContent = services.length;
+}
+
+// ── Reviews ────────────────────────────────────────────────────────
+function renderReviews(){
+  document.getElementById('reviews-grid').innerHTML = DEFAULT_REVIEWS.map((r,i)=>`
+    <div class="review-card" style="animation-delay:${i*.07}s">
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+      <div class="review-text">"${r.text}"</div>
+      <div class="review-author">
+        <div class="review-avatar">${r.name.charAt(0)}</div>
+        <div><div class="review-name">${r.name}</div><div class="review-loc">📍 ${r.loc}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Go To Booking Page ─────────────────────────────────────────────
+function goToBooking(serviceId){
+  const services = STORE.get('jsk_services', []);
+  currentService = services.find(s => s.id === serviceId);
+  if (!currentService) return;
+
+  // Service header on booking page
+  const imgWrap = document.getElementById('booking-svc-img-wrap');
+  if(currentService.img){
+    imgWrap.innerHTML = `<img src="${currentService.img}" class="booking-service-img" alt="${currentService.name}"/>`;
+  } else {
+    imgWrap.innerHTML = `<div class="booking-service-img-placeholder">🖼️</div>`;
+  }
+  document.getElementById('booking-svc-name').textContent = currentService.name;
+  document.getElementById('booking-svc-fee').textContent  = `Service Charge: ₹${currentService.fee}`;
+
+  // Clear form
+  ['book-name','book-phone','book-location','book-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('book-date').value='';
+  showPage('page-booking');
+}
+
+// ── Submit Booking ─────────────────────────────────────────────────
+function submitBooking(){
+  const name     = document.getElementById('book-name').value.trim();
+  const phone    = document.getElementById('book-phone').value.trim();
+  const location = document.getElementById('book-location').value.trim();
+  const date     = document.getElementById('book-date').value;
+  const notes    = document.getElementById('book-notes').value.trim();
+  if(!name)     { showToast('Please enter your full name',true); return; }
+  if(!phone)    { showToast('Please enter your contact number',true); return; }
+  if(!location) { showToast('Please enter your location',true); return; }
+
+  const booking = {
+    id: Date.now(), name, phone, location, notes,
+    service: currentService.name,
+    serviceImg: currentService.img || '',
+    date: date || 'Flexible',
+    status: 'new',
+    createdAt: new Date().toLocaleDateString('en-IN'),
+  };
+  const bookings = STORE.get('jsk_bookings', []);
+  bookings.unshift(booking);
+  STORE.set('jsk_bookings', bookings);
+
+  document.getElementById('success-detail').innerHTML = `
+    <div class="row"><span>👤 Customer Name</span><span>${name}</span></div>
+    <div class="row"><span>📞 Contact No.</span><span>${phone}</span></div>
+    <div class="row"><span>📍 Location</span><span>${location}</span></div>
+    <div class="row"><span>🗂 Required Service</span><span>${currentService.name}</span></div>
+    <div class="row"><span>📅 Preferred Date</span><span>${date||'Flexible'}</span></div>
+    ${notes?`<div class="row"><span>📝 Notes</span><span>${notes}</span></div>`:''}
+  `;
+  showPage('page-success');
+}
+
+// ── Enquiry ────────────────────────────────────────────────────────
+function submitEnquiry(){
+  const name=document.getElementById('enquiry-name').value.trim();
+  const phone=document.getElementById('enquiry-phone').value.trim();
+  if(!name||!phone){showToast('Please fill name and phone',true);return;}
+  ['enquiry-name','enquiry-phone','enquiry-msg'].forEach(id=>document.getElementById(id).value='');
+  showToast('✅ Message sent! We will call you back soon.');
+}
+
+// ── Admin ──────────────────────────────────────────────────────────
+function adminLogin(){
+  const u=document.getElementById('admin-user').value.trim();
+  const p=document.getElementById('admin-pass').value.trim();
+  const s=STORE.get('jsk_settings',DEFAULT_SETTINGS);
+  if(u===s.user&&p===s.pass){ showPage('page-admin'); renderAdmin(); }
+  else showToast('❌ Wrong username or password',true);
+}
+function adminLogout(){ showPage('page-home'); }
+
+function renderAdmin(){
+  const services=STORE.get('jsk_services',[]);
+  const bookings=STORE.get('jsk_bookings',[]);
+  const settings=STORE.get('jsk_settings',DEFAULT_SETTINGS);
+
+  document.getElementById('admin-stats').innerHTML=[
+    {num:bookings.length,                                lbl:'Total Appointments'},
+    {num:bookings.filter(b=>b.status==='new').length,    lbl:'New / Pending'},
+    {num:bookings.filter(b=>b.status==='progress').length,lbl:'In Progress'},
+    {num:bookings.filter(b=>b.status==='done').length,   lbl:'Completed'},
+  ].map((s,i)=>`<div class="stat-card" style="animation-delay:${i*.08}s"><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+
+  // Appointments
+  document.getElementById('booking-count-lbl').textContent=`${bookings.length} total`;
+  document.getElementById('bookings-empty').style.display=bookings.length?'none':'block';
+  document.getElementById('admin-bookings-body').innerHTML=bookings.map((b,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-weight:700;">${i+1}</td>
+      <td style="font-weight:700;">${b.name}</td>
+      <td><a href="tel:${b.phone}" style="color:var(--saffronL);text-decoration:none;font-weight:600;">${b.phone}</a></td>
+      <td style="color:var(--muted);">${b.location}</td>
+      <td>${b.serviceImg?`<img src="${b.serviceImg}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px;">`:''}${b.service}</td>
+      <td style="color:var(--muted);">${b.date}</td>
+      <td style="color:var(--muted);font-size:12px;max-width:120px;">${b.notes||'—'}</td>
+      <td style="color:var(--muted);font-size:12px;">${b.createdAt}</td>
+      <td>
+        <select onchange="updateStatus(${b.id},this.value)" style="background:var(--navy3);border:1px solid var(--border);color:var(--white);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;">
+          <option value="new"      ${b.status==='new'?'selected':''}>🆕 New</option>
+          <option value="progress" ${b.status==='progress'?'selected':''}>🔄 In Progress</option>
+          <option value="done"     ${b.status==='done'?'selected':''}>✅ Done</option>
+        </select>
+      </td>
+      <td><button class="btn-delete" onclick="deleteBooking(${b.id})">🗑</button></td>
+    </tr>
+  `).join('');
+
+  // Services
+  document.getElementById('admin-services-body').innerHTML=services.length
+    ?services.map(s=>`
+      <tr>
+        <td>${s.img?`<img src="${s.img}" class="svc-thumb" alt="${s.name}"/>`:`<div class="svc-thumb-placeholder">🖼️</div>`}</td>
+        <td style="font-weight:600;">${s.name}</td>
+        <td style="color:var(--muted);max-width:200px;">${s.desc.substring(0,55)}...</td>
+        <td style="color:var(--saffronL);font-weight:700;">₹${s.fee}</td>
+        <td>
+          <button class="btn-edit" onclick="openEditService(${s.id})">✏️ Edit</button>
+          <button class="btn-delete" onclick="deleteService(${s.id})">🗑 Delete</button>
+        </td>
+      </tr>
+    `).join('')
+    :`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No services yet.</td></tr>`;
+
+  // Settings
+  document.getElementById('set-name').value    = settings.name;
+  document.getElementById('set-phone').value   = settings.phone;
+  document.getElementById('set-email').value   = settings.email;
+  document.getElementById('set-address').value = settings.address;
+  document.getElementById('set-user').value    = settings.user;
+}
+
+function switchTab(tabId,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab-appointments','tab-services','tab-settings'].forEach(id=>{ document.getElementById(id).style.display=id===tabId?'block':'none'; });
+}
+
+// ── Booking Actions ────────────────────────────────────────────────
+function updateStatus(id,status){
+  let b=STORE.get('jsk_bookings',[]).map(b=>b.id===id?{...b,status}:b);
+  STORE.set('jsk_bookings',b); renderAdmin(); showToast('Status updated!');
+}
+function deleteBooking(id){
+  if(!confirm('Delete this appointment?'))return;
+  STORE.set('jsk_bookings',STORE.get('jsk_bookings',[]).filter(b=>b.id!==id));
+  showToast('🗑 Appointment deleted.'); renderAdmin();
+}
+
+// ── Service Modal ──────────────────────────────────────────────────
+function openAddService(){
+  document.getElementById('service-modal-title').textContent='Add New Service';
+  document.getElementById('edit-service-id').value='';
+  ['svc-name','svc-desc','svc-fee'].forEach(id=>document.getElementById(id).value='');
+  resetImageUpload();
+  document.getElementById('current-img-note').textContent='';
+  document.getElementById('service-modal').classList.add('open');
+}
+function openEditService(id){
+  const s=STORE.get('jsk_services',[]).find(x=>x.id===id);
+  if(!s)return;
+  document.getElementById('service-modal-title').textContent='Edit Service';
+  document.getElementById('edit-service-id').value=id;
+  document.getElementById('svc-name').value=s.name;
+  document.getElementById('svc-desc').value=s.desc;
+  document.getElementById('svc-fee').value=s.fee;
+  resetImageUpload();
+  if(s.img){
+    const preview=document.getElementById('svc-img-preview');
+    preview.src=s.img; preview.style.display='block';
+    document.getElementById('upload-placeholder').style.display='none';
+    document.getElementById('current-img-note').textContent='Current image shown above. Upload new to replace.';
+    pendingImgBase64=s.img; // keep existing
+  } else {
+    document.getElementById('current-img-note').textContent='No image uploaded yet.';
+  }
+  document.getElementById('service-modal').classList.add('open');
+}
+function closeServiceModal(){ document.getElementById('service-modal').classList.remove('open'); pendingImgBase64=null; }
+
+function resetImageUpload(){
+  pendingImgBase64=null;
+  document.getElementById('svc-img-input').value='';
+  const preview=document.getElementById('svc-img-preview');
+  preview.src=''; preview.style.display='none';
+  document.getElementById('upload-placeholder').style.display='block';
+}
+
+function previewImage(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  if(file.size>2*1024*1024){ showToast('Image too large. Max 2MB.',true); return; }
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    pendingImgBase64=ev.target.result;
+    const preview=document.getElementById('svc-img-preview');
+    preview.src=pendingImgBase64; preview.style.display='block';
+    document.getElementById('upload-placeholder').style.display='none';
+    document.getElementById('current-img-note').textContent='Image ready to save.';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveService(){
+  const editId=document.getElementById('edit-service-id').value;
+  const name  =document.getElementById('svc-name').value.trim();
+  const desc  =document.getElementById('svc-desc').value.trim()||'Professional government service.';
+  const fee   =document.getElementById('svc-fee').value.trim()||'0';
+  if(!name){showToast('Please enter service name',true);return;}
+  let services=STORE.get('jsk_services',[]);
+  if(editId){
+    services=services.map(s=>s.id===parseInt(editId)?{...s,name,desc,fee,img:pendingImgBase64||s.img}:s);
+    showToast('✅ Service updated!');
+  } else {
+    services.push({id:Date.now(),img:pendingImgBase64||'',name,desc,fee});
+    showToast('✅ Service added!');
+  }
+  STORE.set('jsk_services',services);
+  closeServiceModal();
+  renderAdmin();
+  renderHomeServices();
+}
+
+function deleteService(id){
+  if(!confirm('Delete this service?'))return;
+  STORE.set('jsk_services',STORE.get('jsk_services',[]).filter(s=>s.id!==id));
+  showToast('🗑 Service deleted.'); renderAdmin(); renderHomeServices();
+}
+
+// ── Settings ───────────────────────────────────────────────────────
+function saveSettings(){
+  const cur=STORE.get('jsk_settings',DEFAULT_SETTINGS);
+  const pass=document.getElementById('set-pass').value.trim();
+  const settings={
+    name:    document.getElementById('set-name').value.trim()    ||cur.name,
+    phone:   document.getElementById('set-phone').value.trim()   ||cur.phone,
+    email:   document.getElementById('set-email').value.trim()   ||cur.email,
+    address: document.getElementById('set-address').value.trim() ||cur.address,
+    user:    document.getElementById('set-user').value.trim()    ||cur.user,
+    pass:    pass||cur.pass,
+  };
+  STORE.set('jsk_settings',settings);
+  document.getElementById('contact-address').textContent=settings.address;
+  document.getElementById('contact-phone').textContent  =settings.phone;
+  document.getElementById('contact-email').textContent  =settings.email;
+  document.getElementById('set-pass').value='';
+  showToast('✅ Settings saved!');
+}
+
+document.getElementById('service-modal').addEventListener('click',function(e){ if(e.target===this)closeServiceModal(); });
+
+// ── Init ───────────────────────────────────────────────────────────
+(function(){
+  renderHomeServices();
+  renderReviews();
+  const s=STORE.get('jsk_settings',DEFAULT_SETTINGS);
+  document.getElementById('contact-address').textContent=s.address;
+  document.getElementById('contact-phone').textContent  =s.phone;
+  document.getElementById('contact-email').textContent  =s.email;
+})();
+</script>
+</body>
+</html>
